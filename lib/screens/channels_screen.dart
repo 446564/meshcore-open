@@ -20,20 +20,12 @@ import 'contacts_screen.dart';
 import 'map_screen.dart';
 import 'settings_screen.dart';
 
-enum ChannelSortOption {
-  manual,
-  name,
-  latestMessages,
-  unread,
-}
+enum ChannelSortOption { manual, name, latestMessages, unread }
 
 class ChannelsScreen extends StatefulWidget {
   final bool hideBackButton;
 
-  const ChannelsScreen({
-    super.key,
-    this.hideBackButton = false,
-  });
+  const ChannelsScreen({super.key, this.hideBackButton = false});
 
   @override
   State<ChannelsScreen> createState() => _ChannelsScreenState();
@@ -126,7 +118,10 @@ class _ChannelsScreenState extends State<ChannelsScreen>
               );
             }
 
-            final filteredChannels = _filterAndSortChannels(channels, connector);
+            final filteredChannels = _filterAndSortChannels(
+              channels,
+              connector,
+            );
 
             return Column(
               children: [
@@ -156,17 +151,22 @@ class _ChannelsScreenState extends State<ChannelsScreen>
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      contentPadding:
-                          const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
                     ),
                     onChanged: (value) {
                       _searchDebounce?.cancel();
-                      _searchDebounce = Timer(const Duration(milliseconds: 300), () {
-                        if (!mounted) return;
-                        setState(() {
-                          _searchQuery = value.toLowerCase();
-                        });
-                      });
+                      _searchDebounce = Timer(
+                        const Duration(milliseconds: 300),
+                        () {
+                          if (!mounted) return;
+                          setState(() {
+                            _searchQuery = value.toLowerCase();
+                          });
+                        },
+                      );
                     },
                   ),
                 ),
@@ -180,11 +180,18 @@ class _ChannelsScreenState extends State<ChannelsScreen>
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    Icon(Icons.search_off, size: 64, color: Colors.grey[400]),
+                                    Icon(
+                                      Icons.search_off,
+                                      size: 64,
+                                      color: Colors.grey[400],
+                                    ),
                                     const SizedBox(height: 16),
                                     Text(
                                       'No channels found',
-                                      style: TextStyle(fontSize: 16, color: Colors.grey[600]),
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        color: Colors.grey[600],
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -192,51 +199,58 @@ class _ChannelsScreenState extends State<ChannelsScreen>
                             ),
                           ],
                         )
-                      : (_sortOption == ChannelSortOption.manual && _searchQuery.isEmpty)
-                          ? ReorderableListView.builder(
-                              padding: const EdgeInsets.only(
-                                left: 16,
-                                right: 16,
-                                top: 8,
-                                bottom: 88,
+                      : (_sortOption == ChannelSortOption.manual &&
+                            _searchQuery.isEmpty)
+                      ? ReorderableListView.builder(
+                          padding: const EdgeInsets.only(
+                            left: 16,
+                            right: 16,
+                            top: 8,
+                            bottom: 88,
+                          ),
+                          buildDefaultDragHandles: false,
+                          itemCount: filteredChannels.length,
+                          onReorder: (oldIndex, newIndex) {
+                            if (newIndex > oldIndex) newIndex -= 1;
+                            final reordered = List<Channel>.from(
+                              filteredChannels,
+                            );
+                            final item = reordered.removeAt(oldIndex);
+                            reordered.insert(newIndex, item);
+                            unawaited(
+                              connector.setChannelOrder(
+                                reordered.map((c) => c.index).toList(),
                               ),
-                              buildDefaultDragHandles: false,
-                              itemCount: filteredChannels.length,
-                              onReorder: (oldIndex, newIndex) {
-                                if (newIndex > oldIndex) newIndex -= 1;
-                                final reordered = List<Channel>.from(filteredChannels);
-                                final item = reordered.removeAt(oldIndex);
-                                reordered.insert(newIndex, item);
-                                unawaited(
-                                  connector.setChannelOrder(
-                                    reordered.map((c) => c.index).toList(),
-                                  ),
-                                );
-                              },
-                              itemBuilder: (context, index) {
-                                final channel = filteredChannels[index];
-                                return _buildChannelTile(
-                                  context,
-                                  connector,
-                                  channel,
-                                  showDragHandle: true,
-                                  dragIndex: index,
-                                );
-                              },
-                            )
-                          : ListView.builder(
-                              padding: const EdgeInsets.only(
-                                left: 16,
-                                right: 16,
-                                top: 8,
-                                bottom: 88,
-                              ),
-                              itemCount: filteredChannels.length,
-                              itemBuilder: (context, index) {
-                                final channel = filteredChannels[index];
-                                return _buildChannelTile(context, connector, channel);
-                              },
-                            ),
+                            );
+                          },
+                          itemBuilder: (context, index) {
+                            final channel = filteredChannels[index];
+                            return _buildChannelTile(
+                              context,
+                              connector,
+                              channel,
+                              showDragHandle: true,
+                              dragIndex: index,
+                            );
+                          },
+                        )
+                      : ListView.builder(
+                          padding: const EdgeInsets.only(
+                            left: 16,
+                            right: 16,
+                            top: 8,
+                            bottom: 88,
+                          ),
+                          itemCount: filteredChannels.length,
+                          itemBuilder: (context, index) {
+                            final channel = filteredChannels[index];
+                            return _buildChannelTile(
+                              context,
+                              connector,
+                              channel,
+                            );
+                          },
+                        ),
                 ),
               ],
             );
@@ -244,13 +258,15 @@ class _ChannelsScreenState extends State<ChannelsScreen>
         ),
         floatingActionButton: FloatingActionButton(
           onPressed: () => _showAddChannelDialog(context),
+          tooltip: 'Add a channel',
           child: const Icon(Icons.add),
         ),
         bottomNavigationBar: SafeArea(
           top: false,
           child: QuickSwitchBar(
             selectedIndex: 1,
-            onDestinationSelected: (index) => _handleQuickSwitch(index, context),
+            onDestinationSelected: (index) =>
+                _handleQuickSwitch(index, context),
           ),
         ),
       ),
@@ -260,12 +276,10 @@ class _ChannelsScreenState extends State<ChannelsScreen>
   Widget _buildChannelTile(
     BuildContext context,
     MeshCoreConnector connector,
-    Channel channel,
-    {
+    Channel channel, {
     bool showDragHandle = false,
     int? dragIndex,
-  }
-  ) {
+  }) {
     final unreadCount = connector.getUnreadCountForChannel(channel);
     return Card(
       key: ValueKey('channel_${channel.index}'),
@@ -283,8 +297,8 @@ class _ChannelsScreenState extends State<ChannelsScreen>
             channel.isPublicChannel
                 ? Icons.public
                 : channel.name.startsWith('#')
-                    ? Icons.tag
-                    : Icons.lock,
+                ? Icons.tag
+                : Icons.lock,
             color: channel.isPublicChannel ? Colors.green : Colors.blue,
           ),
         ),
@@ -296,8 +310,8 @@ class _ChannelsScreenState extends State<ChannelsScreen>
           channel.name.startsWith('#')
               ? 'Hashtag channel'
               : channel.isPublicChannel
-                  ? 'Public channel'
-                  : 'Private channel',
+              ? 'Public channel'
+              : 'Private channel',
         ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
@@ -357,7 +371,10 @@ class _ChannelsScreenState extends State<ChannelsScreen>
             ),
             ListTile(
               leading: const Icon(Icons.delete_outline, color: Colors.red),
-              title: const Text('Delete channel', style: TextStyle(color: Colors.red)),
+              title: const Text(
+                'Delete channel',
+                style: TextStyle(color: Colors.red),
+              ),
               onTap: () async {
                 Navigator.pop(context);
                 await Future.delayed(const Duration(milliseconds: 100));
@@ -378,17 +395,13 @@ class _ChannelsScreenState extends State<ChannelsScreen>
       case 0:
         Navigator.pushReplacement(
           context,
-          buildQuickSwitchRoute(
-            const ContactsScreen(hideBackButton: true),
-          ),
+          buildQuickSwitchRoute(const ContactsScreen(hideBackButton: true)),
         );
         break;
       case 2:
         Navigator.pushReplacement(
           context,
-          buildQuickSwitchRoute(
-            const MapScreen(hideBackButton: true),
-          ),
+          buildQuickSwitchRoute(const MapScreen(hideBackButton: true)),
         );
         break;
     }
@@ -478,8 +491,12 @@ class _ChannelsScreenState extends State<ChannelsScreen>
         filtered.sort((a, b) {
           final aMessages = connector.getChannelMessages(a);
           final bMessages = connector.getChannelMessages(b);
-          final aLast = aMessages.isEmpty ? DateTime(1970) : aMessages.last.timestamp;
-          final bLast = bMessages.isEmpty ? DateTime(1970) : bMessages.last.timestamp;
+          final aLast = aMessages.isEmpty
+              ? DateTime(1970)
+              : aMessages.last.timestamp;
+          final bLast = bMessages.isEmpty
+              ? DateTime(1970)
+              : bMessages.last.timestamp;
           final timeCompare = bLast.compareTo(aLast);
           if (timeCompare != 0) return timeCompare;
           return compareByName(a, b);
@@ -516,7 +533,10 @@ class _ChannelsScreenState extends State<ChannelsScreen>
     final nameController = TextEditingController();
     final pskController = TextEditingController();
     final maxChannels = connector.maxChannels;
-    int selectedIndex = _findNextAvailableIndex(connector.channels, maxChannels);
+    int selectedIndex = _findNextAvailableIndex(
+      connector.channels,
+      maxChannels,
+    );
     bool usePublicPsk = false;
 
     showDialog(
@@ -536,10 +556,12 @@ class _ChannelsScreenState extends State<ChannelsScreen>
                     border: OutlineInputBorder(),
                   ),
                   items: List.generate(maxChannels, (i) => i)
-                      .map((i) => DropdownMenuItem(
-                            value: i,
-                            child: Text('Channel $i'),
-                          ))
+                      .map(
+                        (i) => DropdownMenuItem(
+                          value: i,
+                          child: Text('Channel $i'),
+                        ),
+                      )
                       .toList(),
                   onChanged: (value) {
                     if (value != null) {
@@ -612,7 +634,9 @@ class _ChannelsScreenState extends State<ChannelsScreen>
 
                 if (name.isEmpty) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Please enter a channel name')),
+                    const SnackBar(
+                      content: Text('Please enter a channel name'),
+                    ),
                   );
                   return;
                 }
@@ -622,7 +646,9 @@ class _ChannelsScreenState extends State<ChannelsScreen>
                   psk = Channel.parsePskHex(pskHex);
                 } on FormatException {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('PSK must be 32 hex characters')),
+                    const SnackBar(
+                      content: Text('PSK must be 32 hex characters'),
+                    ),
                   );
                   return;
                 }
@@ -714,7 +740,9 @@ class _ChannelsScreenState extends State<ChannelsScreen>
                   psk = Channel.parsePskHex(pskHex);
                 } on FormatException {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('PSK must be 32 hex characters')),
+                    const SnackBar(
+                      content: Text('PSK must be 32 hex characters'),
+                    ),
                   );
                   return;
                 }
@@ -767,9 +795,9 @@ class _ChannelsScreenState extends State<ChannelsScreen>
   void _addPublicChannel(BuildContext context, MeshCoreConnector connector) {
     final psk = Channel.parsePskHex(Channel.publicChannelPsk);
     connector.setChannel(0, 'Public', psk);
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Public channel added')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Public channel added')));
   }
 
   int _findNextAvailableIndex(List<Channel> channels, int maxChannels) {

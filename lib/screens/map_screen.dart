@@ -78,10 +78,12 @@ class _MapScreenState extends State<MapScreen> {
         final highlightPosition = widget.highlightPosition;
         final sharedMarkers = settings.mapShowMarkers
             ? _collectSharedMarkers(connector)
-                .where((marker) =>
-                    !_hiddenMarkerIds.contains(marker.id) &&
-                    !_removedMarkerIds.contains(marker.id))
-                .toList()
+                  .where(
+                    (marker) =>
+                        !_hiddenMarkerIds.contains(marker.id) &&
+                        !_removedMarkerIds.contains(marker.id),
+                  )
+                  .toList()
             : <_SharedMarker>[];
 
         // Filter by time
@@ -89,16 +91,18 @@ class _MapScreenState extends State<MapScreen> {
         final filteredByTime = settings.mapTimeFilterHours == 0
             ? contacts
             : contacts.where((c) {
-                final hoursSinceLastSeen =
-                    now.difference(c.lastSeen).inHours;
+                final hoursSinceLastSeen = now.difference(c.lastSeen).inHours;
                 return hoursSinceLastSeen <= settings.mapTimeFilterHours;
               }).toList();
 
         // Filter by key prefix
         final keyPrefix = settings.mapKeyPrefix.trim();
-        final filteredByKeyPrefix = (settings.mapKeyPrefixEnabled && keyPrefix.isNotEmpty)
+        final filteredByKeyPrefix =
+            (settings.mapKeyPrefixEnabled && keyPrefix.isNotEmpty)
             ? filteredByTime.where((c) {
-                return c.publicKeyHex.toLowerCase().startsWith(keyPrefix.toLowerCase());
+                return c.publicKeyHex.toLowerCase().startsWith(
+                  keyPrefix.toLowerCase(),
+                );
               }).toList()
             : filteredByTime;
 
@@ -109,7 +113,8 @@ class _MapScreenState extends State<MapScreen> {
 
         // Calculate center of all nodes, or default to (0, 0)
         LatLng center = const LatLng(0, 0);
-        final hasMapContent = contactsWithLocation.isNotEmpty ||
+        final hasMapContent =
+            contactsWithLocation.isNotEmpty ||
             sharedMarkers.isNotEmpty ||
             _isSelectingPoi ||
             highlightPosition != null;
@@ -154,7 +159,9 @@ class _MapScreenState extends State<MapScreen> {
                   tooltip: 'Settings',
                   onPressed: () => Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (context) => const SettingsScreen()),
+                    MaterialPageRoute(
+                      builder: (context) => const SettingsScreen(),
+                    ),
                   ),
                 ),
               ],
@@ -232,17 +239,22 @@ class _MapScreenState extends State<MapScreen> {
                           ),
                         ],
                       ),
-                      _buildLegend(contactsWithLocation.length, sharedMarkers.length),
+                      _buildLegend(
+                        contactsWithLocation.length,
+                        sharedMarkers.length,
+                      ),
                     ],
                   ),
             bottomNavigationBar: SafeArea(
               top: false,
               child: QuickSwitchBar(
                 selectedIndex: 2,
-                onDestinationSelected: (index) => _handleQuickSwitch(index, context),
+                onDestinationSelected: (index) =>
+                    _handleQuickSwitch(index, context),
               ),
             ),
             floatingActionButton: FloatingActionButton(
+              tooltip: 'Filter nodes',
               onPressed: () => _showFilterDialog(context, settingsService),
               child: const Icon(Icons.filter_list),
             ),
@@ -257,27 +269,17 @@ class _MapScreenState extends State<MapScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
-            Icons.location_off,
-            size: 64,
-            color: Colors.grey[400],
-          ),
+          Icon(Icons.location_off, size: 64, color: Colors.grey[400]),
           const SizedBox(height: 16),
           Text(
             'No nodes with location data',
-            style: TextStyle(
-              fontSize: 18,
-              color: Colors.grey[600],
-            ),
+            style: TextStyle(fontSize: 18, color: Colors.grey[600]),
           ),
           const SizedBox(height: 8),
           Text(
             'Nodes need to share their GPS coordinates\nto appear on the map',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 14,
-              color: Colors.grey[500],
-            ),
+            style: TextStyle(fontSize: 14, color: Colors.grey[500]),
           ),
         ],
       ),
@@ -291,7 +293,8 @@ class _MapScreenState extends State<MapScreen> {
       if (!contact.hasLocation) continue;
 
       // Apply node type filters
-      if (contact.type == advTypeRepeater && !settings.mapShowRepeaters) continue;
+      if (contact.type == advTypeRepeater && !settings.mapShowRepeaters)
+        continue;
       if (contact.type == advTypeChat && !settings.mapShowChatNodes) continue;
       if (contact.type != advTypeChat &&
           contact.type != advTypeRepeater &&
@@ -416,10 +419,7 @@ class _MapScreenState extends State<MapScreen> {
         children: [
           Icon(icon, size: 16, color: color),
           const SizedBox(width: 8),
-          Text(
-            label,
-            style: const TextStyle(fontSize: 12),
-          ),
+          Text(label, style: const TextStyle(fontSize: 12)),
         ],
       ),
     );
@@ -473,7 +473,9 @@ class _MapScreenState extends State<MapScreen> {
             label: payload.label,
             flags: payload.flags,
             fromName: message.senderName,
-            sourceLabel: channel.name.isEmpty ? 'Channel ${channel.index}' : channel.name,
+            sourceLabel: channel.name.isEmpty
+                ? 'Channel ${channel.index}'
+                : channel.name,
             isChannel: true,
             isPublicChannel: isPublic,
           ),
@@ -539,11 +541,7 @@ class _MapScreenState extends State<MapScreen> {
                   ),
                 ],
               ),
-              child: const Icon(
-                Icons.flag,
-                color: Colors.white,
-                size: 20,
-              ),
+              child: const Icon(Icons.flag, color: Colors.white, size: 20),
             ),
           ],
         ),
@@ -592,8 +590,10 @@ class _MapScreenState extends State<MapScreen> {
           children: [
             _buildInfoRow('Type', contact.typeLabel),
             _buildInfoRow('Path', contact.pathLabel),
-            _buildInfoRow('Location',
-              '${contact.latitude!.toStringAsFixed(6)}, ${contact.longitude!.toStringAsFixed(6)}'),
+            _buildInfoRow(
+              'Location',
+              '${contact.latitude!.toStringAsFixed(6)}, ${contact.longitude!.toStringAsFixed(6)}',
+            ),
             _buildInfoRow('Last Seen', _formatLastSeen(contact.lastSeen)),
             _buildInfoRow('Public Key', contact.publicKeyHex),
           ],
@@ -603,7 +603,8 @@ class _MapScreenState extends State<MapScreen> {
             onPressed: () => Navigator.pop(context),
             child: const Text('Close'),
           ),
-          if (contact.type == advTypeChat) // Only show chat button for chat nodes
+          if (contact.type ==
+              advTypeChat) // Only show chat button for chat nodes
             TextButton(
               onPressed: () {
                 Navigator.pop(context);
@@ -635,17 +636,13 @@ class _MapScreenState extends State<MapScreen> {
       case 0:
         Navigator.pushReplacement(
           context,
-          buildQuickSwitchRoute(
-            const ContactsScreen(hideBackButton: true),
-          ),
+          buildQuickSwitchRoute(const ContactsScreen(hideBackButton: true)),
         );
         break;
       case 1:
         Navigator.pushReplacement(
           context,
-          buildQuickSwitchRoute(
-            const ChannelsScreen(hideBackButton: true),
-          ),
+          buildQuickSwitchRoute(const ChannelsScreen(hideBackButton: true)),
         );
         break;
     }
@@ -659,7 +656,9 @@ class _MapScreenState extends State<MapScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Disconnect'),
-        content: const Text('Are you sure you want to disconnect from this device?'),
+        content: const Text(
+          'Are you sure you want to disconnect from this device?',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -743,10 +742,7 @@ class _MapScreenState extends State<MapScreen> {
             ),
           ),
           const SizedBox(height: 2),
-          Text(
-            value,
-            style: const TextStyle(fontSize: 14),
-          ),
+          Text(value, style: const TextStyle(fontSize: 14)),
         ],
       ),
     );
@@ -831,7 +827,10 @@ class _MapScreenState extends State<MapScreen> {
     );
   }
 
-  Future<String?> _promptForLabel(BuildContext context, String defaultLabel) async {
+  Future<String?> _promptForLabel(
+    BuildContext context,
+    String defaultLabel,
+  ) async {
     final controller = TextEditingController(text: defaultLabel);
     return showDialog<String>(
       context: context,
@@ -852,7 +851,10 @@ class _MapScreenState extends State<MapScreen> {
           TextButton(
             onPressed: () {
               final label = controller.text.trim().replaceAll('|', '/');
-              Navigator.pop(dialogContext, label.isEmpty ? defaultLabel : label);
+              Navigator.pop(
+                dialogContext,
+                label.isEmpty ? defaultLabel : label,
+              );
             },
             child: const Text('Continue'),
           ),
@@ -884,8 +886,11 @@ class _MapScreenState extends State<MapScreen> {
           return Consumer<MeshCoreConnector>(
             builder: (context, liveConnector, child) {
               final allContacts = liveConnector.contacts
-                  .where((contact) =>
-                      contact.type != advTypeRepeater && contact.type != advTypeRoom)
+                  .where(
+                    (contact) =>
+                        contact.type != advTypeRepeater &&
+                        contact.type != advTypeRoom,
+                  )
                   .toList();
               return SafeArea(
                 child: SingleChildScrollView(
@@ -895,7 +900,10 @@ class _MapScreenState extends State<MapScreen> {
                     children: [
                       const Padding(
                         padding: EdgeInsets.fromLTRB(16, 12, 16, 4),
-                        child: Text('Send to contact', style: TextStyle(fontWeight: FontWeight.bold)),
+                        child: Text(
+                          'Send to contact',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
                       ),
                       Padding(
                         padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
@@ -906,7 +914,10 @@ class _MapScreenState extends State<MapScreen> {
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
                             ),
-                            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 12,
+                            ),
                           ),
                           onChanged: (value) {
                             setSheetState(() {
@@ -916,50 +927,73 @@ class _MapScreenState extends State<MapScreen> {
                         ),
                       ),
                       ...allContacts
-                          .where((contact) =>
-                              query.isEmpty || matchesContactQuery(contact, query))
+                          .where(
+                            (contact) =>
+                                query.isEmpty ||
+                                matchesContactQuery(contact, query),
+                          )
                           .map((contact) {
-                        return ListTile(
-                          leading: const Icon(Icons.person),
-                          title: Text(contact.name),
-                          onTap: () {
-                            Navigator.pop(sheetContext);
-                            liveConnector.sendMessage(contact, markerText);
-                          },
-                        );
-                      }),
+                            return ListTile(
+                              leading: const Icon(Icons.person),
+                              title: Text(contact.name),
+                              onTap: () {
+                                Navigator.pop(sheetContext);
+                                liveConnector.sendMessage(contact, markerText);
+                              },
+                            );
+                          }),
                       const Padding(
                         padding: EdgeInsets.fromLTRB(16, 12, 16, 4),
-                        child: Text('Send to channel', style: TextStyle(fontWeight: FontWeight.bold)),
+                        child: Text(
+                          'Send to channel',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
                       ),
                       if (liveConnector.isLoadingChannels)
                         const Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 8,
+                          ),
                           child: LinearProgressIndicator(),
                         )
-                      else if (liveConnector.channels.where((c) => !c.isEmpty).isEmpty)
+                      else if (liveConnector.channels
+                          .where((c) => !c.isEmpty)
+                          .isEmpty)
                         const Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 8,
+                          ),
                           child: Text('No channels available'),
                         )
                       else
-                        ...liveConnector.channels.where((c) => !c.isEmpty).map((channel) {
+                        ...liveConnector.channels.where((c) => !c.isEmpty).map((
+                          channel,
+                        ) {
                           final isPublic = _isPublicChannel(channel);
-                          final label = channel.name.isEmpty ? 'Channel ${channel.index}' : channel.name;
+                          final label = channel.name.isEmpty
+                              ? 'Channel ${channel.index}'
+                              : channel.name;
                           return ListTile(
                             leading: Icon(
                               isPublic ? Icons.public : Icons.tag,
                               color: isPublic ? Colors.orange : Colors.blue,
                             ),
                             title: Text(label),
-                            subtitle: isPublic ? const Text('Public channel') : null,
+                            subtitle: isPublic
+                                ? const Text('Public channel')
+                                : null,
                             onTap: () async {
                               Navigator.pop(sheetContext);
                               final canSend = isPublic
                                   ? await _confirmPublicShare(context, label)
                                   : true;
                               if (canSend) {
-                                liveConnector.sendChannelMessage(channel, markerText);
+                                liveConnector.sendChannelMessage(
+                                  channel,
+                                  markerText,
+                                );
                               }
                             },
                           );
@@ -979,7 +1013,10 @@ class _MapScreenState extends State<MapScreen> {
     return channel.isPublicChannel;
   }
 
-  Future<bool> _confirmPublicShare(BuildContext context, String channelLabel) async {
+  Future<bool> _confirmPublicShare(
+    BuildContext context,
+    String channelLabel,
+  ) async {
     final result = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -1003,7 +1040,10 @@ class _MapScreenState extends State<MapScreen> {
     return result ?? false;
   }
 
-  void _showFilterDialog(BuildContext context, AppSettingsService settingsService) {
+  void _showFilterDialog(
+    BuildContext context,
+    AppSettingsService settingsService,
+  ) {
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -1019,10 +1059,7 @@ class _MapScreenState extends State<MapScreen> {
                 children: [
                   const Text(
                     'Node Types',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                    ),
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                   ),
                   const SizedBox(height: 8),
                   CheckboxListTile(
@@ -1052,10 +1089,7 @@ class _MapScreenState extends State<MapScreen> {
                   const SizedBox(height: 16),
                   const Text(
                     'Key Prefix',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                    ),
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                   ),
                   const SizedBox(height: 8),
                   CheckboxListTile(
@@ -1082,10 +1116,7 @@ class _MapScreenState extends State<MapScreen> {
                   const SizedBox(height: 16),
                   const Text(
                     'Markers',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                    ),
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                   ),
                   const SizedBox(height: 8),
                   CheckboxListTile(
@@ -1099,18 +1130,12 @@ class _MapScreenState extends State<MapScreen> {
                   const SizedBox(height: 16),
                   const Text(
                     'Last Seen Time',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                    ),
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     _getTimeFilterLabel(settings.mapTimeFilterHours),
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.grey[700],
-                    ),
+                    style: TextStyle(fontSize: 14, color: Colors.grey[700]),
                   ),
                   Slider(
                     value: _hoursToSliderValue(settings.mapTimeFilterHours),
@@ -1150,11 +1175,14 @@ class _MapScreenState extends State<MapScreen> {
 
     if (hours <= 24) {
       return (hours / 24) * 40;
-    } else if (hours <= 168) { // 7 days
+    } else if (hours <= 168) {
+      // 7 days
       return 40 + ((hours - 24) / (168 - 24)) * 20;
-    } else if (hours <= 720) { // 30 days
+    } else if (hours <= 720) {
+      // 30 days
       return 60 + ((hours - 168) / (720 - 168)) * 20;
-    } else if (hours <= 4380) { // 6 months
+    } else if (hours <= 4380) {
+      // 6 months
       return 80 + ((hours - 720) / (4380 - 720)) * 19;
     } else {
       return 100;
